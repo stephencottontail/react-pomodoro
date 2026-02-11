@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import Timer from './components/Timer'
 import { type ValidStatuses } from './types/ValidStatuses'
+import Timer from './components/Timer'
+import Indicators from './components/Indicators'
 import './App.css'
 
 function App() {
@@ -8,12 +9,17 @@ function App() {
   const [elapsed, setElapsed] = useState(0)
   const [referenceTime, setReferenceTime] = useState(Date.now())
   const [isRunning, setIsRunning] = useState(false)
-  const timeout = useRef<ReturnType<typeof setTimeout>>(undefined)
-
+  const timeout = useRef<number | undefined>(undefined)
   const durations = {
     pomodoro: 25 * 60,
     short: 5 * 60,
     long: 15 * 60
+  }
+
+  const cancel = () => {
+    if (timeout.current) {
+      clearTimeout(timeout.current)
+    }
   }
 
   /**
@@ -29,11 +35,12 @@ function App() {
           const interval = (now - referenceTime) / 1000
           setReferenceTime(now)
 
+          console.log('int', interval)
           return prev + interval
         })
       }
       
-      timeout.current = setTimeout(countdown, 800)
+      timeout.current = setTimeout(countdown, 1000)
     }
   }, [isRunning, elapsed, timeout])
 
@@ -61,6 +68,11 @@ function App() {
       }}>
         Pause
       </button>
+      <Indicators
+        cancel={cancel}
+        setElapsed={setElapsed}
+        setStatus={setStatus}
+      />
     </>
   )
 }
