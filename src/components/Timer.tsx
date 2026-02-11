@@ -11,7 +11,7 @@ interface TimerProps {
 }
 
 const Timer = (props: TimerProps) => {
-  const { durations, elapsed, setElapsed, isRunning, setIsRunning, status, setStatus } = props
+  const { durations, timeout, elapsed, setElapsed, isRunning, setIsRunning, status, setStatus } = props
   
   const formatDisplay = (elapsed: number) => {
     const remaining = durations[status] - elapsed
@@ -25,6 +25,7 @@ const Timer = (props: TimerProps) => {
     <>
       <p>{formatDisplay(elapsed)}</p>
       <button onClick={ () => {
+        clearTimeout(timeout.current)
         setIsRunning(!isRunning)
       }}>
         {isRunning ? 'Stop' : 'Start'}

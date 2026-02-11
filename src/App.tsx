@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Timer from './components/Timer'
 import { type ValidStatuses } from './types/ValidStatuses'
 import './App.css'
@@ -8,7 +8,8 @@ function App() {
   const [elapsed, setElapsed] = useState(0)
   const [referenceTime, setReferenceTime] = useState(Date.now())
   const [isRunning, setIsRunning] = useState(false)
-  
+  const timeout = useRef<ReturnType<typeof setTimeout>>(undefined)
+
   const durations = {
     pomodoro: 25 * 60,
     short: 5 * 60,
@@ -32,21 +33,34 @@ function App() {
         })
       }
       
-      setTimeout(countdown, 800)
+      timeout.current = setTimeout(countdown, 800)
     }
-  }, [isRunning, elapsed])
+  }, [isRunning, elapsed, timeout])
 
   return (
     <>
       <Timer
-	durations={durations}
-	elapsed={elapsed}
-	setElapsed={setElapsed}
-	isRunning={isRunning}
-	setIsRunning={setIsRunning}
-	status={status}
-	setStatus={setStatus}
+        durations={durations}
+        timeout={timeout}
+        elapsed={elapsed}
+        setElapsed={setElapsed}
+        isRunning={isRunning}
+        setIsRunning={setIsRunning}
+        status={status}
+        setStatus={setStatus}
       />
+      <button onClick={ () => {
+        clearTimeout(timeout.current)
+
+        if (!isRunning) {
+          setIsRunning(true)
+          setReferenceTime(Date.now())
+        } else {
+          setIsRunning(false)
+        }
+      }}>
+        Pause
+      </button>
     </>
   )
 }
