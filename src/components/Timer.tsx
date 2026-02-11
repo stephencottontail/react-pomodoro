@@ -6,15 +6,15 @@ interface TimerProps {
   setElapsed: React.Dispatch<React.SetStateAction<number>>;
   isRunning: boolean;
   setIsRunning: React.Dispatch<React.SetStateAction<boolean>>;
-  state: ValidStatuses;
-  setState: React.Dispatch<React.SetStateAction<ValidStatuses>>;
+  status: ValidStatuses;
+  setStatus: React.Dispatch<React.SetStateAction<ValidStatuses>>;
 }
 
 const Timer = (props: TimerProps) => {
-  const { durations, elapsed, setElapsed, isRunning, setIsRunning, state, setState } = props
+  const { durations, elapsed, setElapsed, isRunning, setIsRunning, status, setStatus } = props
   
   const formatDisplay = (elapsed: number) => {
-    const remaining = durations[state] - elapsed
+    const remaining = durations[status] - elapsed
     const minutes = Math.floor(remaining / 60).toString().padStart(2, '0')
     const seconds = Math.ceil(remaining % 60).toString().slice(-2).padStart(2, '0')
 

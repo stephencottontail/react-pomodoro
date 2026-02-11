@@ -1,4 +1,4 @@
-const VALID_STATUSES = ['paused', 'pomodoro', 'short', 'long' ] as const
+const VALID_STATUSES = ['pomodoro', 'short', 'long' ] as const
 export type ValidStatuses = typeof VALID_STATUSES[number]
 
 

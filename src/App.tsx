@@ -4,7 +4,7 @@ import { type ValidStatuses } from './types/ValidStatuses'
 import './App.css'
 
 function App() {
-  const [state, setState] = useState<ValidStatuses>('pomodoro')
+  const [status, setStatus] = useState<ValidStatuses>('pomodoro')
   const [elapsed, setElapsed] = useState(0)
   const [referenceTime, setReferenceTime] = useState(Date.now())
   const [isRunning, setIsRunning] = useState(false)
@@ -44,8 +44,8 @@ function App() {
 	setElapsed={setElapsed}
 	isRunning={isRunning}
 	setIsRunning={setIsRunning}
-	state={state}
-	setState={setState}
+	status={status}
+	setStatus={setStatus}
       />
     </>
   )
