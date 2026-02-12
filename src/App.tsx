@@ -2,16 +2,24 @@ import { useEffect, useRef, useState } from 'react'
 import { type ValidStatuses } from './types/ValidStatuses'
 import Timer from './components/Timer'
 import Indicators from './components/Indicators'
+import {
+  play,
+  pause,
+  stop,
+  selectStatus,
+} from './store/pomodoroSlice'
+import { useDispatch, useSelector } from 'react-redux'
 import './App.css'
 
 function App() {
-  const [status, setStatus] = useState<ValidStatuses>('pomodoro')
+  //  const [status, setStatus] = useState<ValidStatuses>('pomodoro')
   const [elapsed, setElapsed] = useState(0)
   const [referenceTime, setReferenceTime] = useState(Date.now())
   const [isRunning, setIsRunning] = useState(false)
   const timeout = useRef<number | undefined>(undefined)
   const laps = useRef(0)
-
+  const dispatch = useDispatch()
+  const status = useSelector(selectStatus)
   const durations = {
     pomodoro: 25 * 60,
     short: 5 * 60,
@@ -45,6 +53,7 @@ function App() {
     }
   }, [isRunning, elapsed, timeout])
 
+    /*
   useEffect(() => {
     if (Math.trunc(elapsed) == durations[status]) {
       let nextStatus: ValidStatuses
@@ -63,10 +72,11 @@ function App() {
       setElapsed(0)
     }
   }, [elapsed, setElapsed, status, setStatus])
-  
+     */
+
   return (
     <>
-      <p>{`${status},${laps.current}`}</p>
+      <p>{`Status: ${status}`}</p>
       <Timer
         durations={durations}
         timeout={timeout}
@@ -74,25 +84,28 @@ function App() {
         setElapsed={setElapsed}
         isRunning={isRunning}
         setIsRunning={setIsRunning}
-        status={status}
-        setStatus={setStatus}
+        //        status={status}
+        //setStatus={setStatus}
       />
-      <button onClick={ () => {
-        clearTimeout(timeout.current)
-
-        if (!isRunning) {
-          setIsRunning(true)
-          setReferenceTime(Date.now())
-        } else {
-          setIsRunning(false)
-        }
-      }}>
-        Pause
-      </button>
+      <div>
+        { status === 'stopped' ? (
+          <button
+	    onClick={() => { dispatch(play()) }}
+          >
+            Play
+          </button>
+        ) : (
+          <button
+            onClick={() => { dispatch(stop()) }}
+          >
+            Stop
+          </button>
+        )}
+      </div>
       <Indicators
         cancel={cancel}
         setElapsed={setElapsed}
-        setStatus={setStatus}
+        //        setStatus={setStatus}
       />
     </>
   )
