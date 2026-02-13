@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit'
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import type { RootState } from './store'
 
 // Define the TS type for the counter slice's state
@@ -8,18 +8,48 @@ export type PomodoroStatuses = typeof POMODORO_STATUSES[number]
 export const POMODORO_STAGES = ['pomodoro', 'short', 'long'] as const
 export type PomodoroStages = typeof POMODORO_STAGES[number]
 
-export interface PomodoroStatus {
+export interface PomodoroState {
   status: PomodoroStatuses
   stage: PomodoroStages
   elapsed: number
-  
+  laps: number
+  durations: Record<PomodoroStages, number>
 }
 
 // Define the initial value for the slice state
-const initialState: PomodoroStatus = {
+const initialState: PomodoroState = {
   status: 'stopped',
   stage: 'pomodoro',
   elapsed: 0,
+  laps: 0,
+  durations: {
+    pomodoro: 5,
+    short: 5,
+    long: 5,
+  }
+}
+
+const moveToPomodoro = (state: PomodoroState) => {
+  if ((state.stage) === 'short') {
+    state.laps += 1
+  }
+
+  if ((state.stage) === 'long') {
+    state.laps = 0
+  }
+
+  state.elapsed = 0
+  state.stage = 'pomodoro'
+}
+
+const moveToShort = (state: PomodoroState) => {
+  state.elapsed = 0
+  state.stage = 'short'
+}
+
+const moveToLong = (state: PomodoroState) => {
+  state.elapsed = 0
+  state.stage = 'long'
 }
 
 // Slices contain Redux reducer logic for updating state, and
@@ -39,29 +69,40 @@ export const pomodoroSlice = createSlice({
     stop: state => {
       state.status = 'stopped'
     },
-    toPomodoro: state => {
-      const previousStage = state.stage
+    tick: (state, action: PayloadAction<number>) => {
+      const duration = state.durations[state.stage]
+      state.elapsed += action.payload
 
-      state.stage = 'pomodoro'
+      if (Math.trunc(state.elapsed) >= duration) {
+	if (state.stage === 'short' || state.stage === 'long') {
+	  moveToPomodoro(state)
+	} else if (state.laps === 3) {
+	  moveToLong(state)
+	} else {
+	  moveToShort(state)
+	}
+      }
+    },
+    toPomodoro: state => {
+      moveToPomodoro(state)
     },
     toShort: state => {
-      const previousStage = state.stage
-
-      state.stage = 'short'
+      moveToShort(state)
     },
     toLong: state => {
-      const previousStage = state.stage      
-
-      state.stage = 'long'
+      moveToLong(state)
     },
   }
 })
 
 // Export the generated action creators for use in components
-export const { play, stop, toShort, toLong, toPomodoro } = pomodoroSlice.actions
+export const { play, stop, tick, toShort, toLong, toPomodoro } = pomodoroSlice.actions
 
 // Export selectors
 export const selectStatus = (state: RootState) => state.pomodoro.status
+export const selectStage = (state: RootState) => state.pomodoro.stage
+export const selectElapsed = (state: RootState) => state.pomodoro.elapsed
+export const selectLaps = (state: RootState) => state.pomodoro.laps
 
 // Export the slice reducer for use in the store configuration
 export default pomodoroSlice.reducer

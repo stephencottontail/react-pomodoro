@@ -5,24 +5,24 @@ import Indicators from './components/Indicators'
 import {
   play,
   stop,
+  tick,
   selectStatus,
+  selectStage,
+  selectElapsed,
+  selectLaps,
 } from './store/pomodoroSlice'
 import { useDispatch, useSelector } from 'react-redux'
 import './App.css'
 
 function App() {
-  const [elapsed, setElapsed] = useState(0)
   const [referenceTime, setReferenceTime] = useState(Date.now())
   const [isRunning, setIsRunning] = useState(false)
   const timeout = useRef<number | undefined>(undefined)
-  const laps = useRef(0)
   const dispatch = useDispatch()
   const status = useSelector(selectStatus)
-  const durations = {
-    pomodoro: 25 * 60,
-    short: 5 * 60,
-    long: 15 * 60,
-  }
+  const stage = useSelector(selectStage)
+  const elapsed = useSelector(selectElapsed)
+  const laps = useSelector(selectLaps)
 
   const cancel = () => {
     if (timeout.current) {
@@ -36,20 +36,22 @@ function App() {
    * @link https://medium.com/@bsalwiczek/building-timer-in-react-its-not-as-simple-as-you-may-think-80e5f2648f9b
    */
   useEffect(() => {
-    if (isRunning) {
-      const countdown = () => {
-        setElapsed(prev => {
-          const now = Date.now()
-          const interval = (now - referenceTime) / 1000
-          setReferenceTime(now)
-
-          return prev + interval
-        })
-      }
-      
-      timeout.current = setTimeout(countdown, 1000)
+    if (status === 'stopped') {
+      return
     }
-  }, [isRunning, elapsed, timeout])
+
+    let last = Date.now()
+
+    const id = setInterval(() => {
+      const now = Date.now()
+      const delta = (now - last) / 1000
+      last = now
+
+      dispatch(tick(delta))
+    }, 1000)
+
+    return () => clearInterval(id)
+  }, [status])
 
     /*
   useEffect(() => {
@@ -75,11 +77,12 @@ function App() {
   return (
     <>
       <p>{`Status: ${status}`}</p>
+      <p>{`Stage: ${stage}`}</p>
+      <p>{`Elapsed: ${Math.floor(elapsed)}`}</p>
+      <p>{`Laps: ${laps}`}</p>
       <Timer
-        durations={durations}
+        //        durations={durations}
         timeout={timeout}
-        elapsed={elapsed}
-        setElapsed={setElapsed}
         isRunning={isRunning}
         setIsRunning={setIsRunning}
         //        status={status}

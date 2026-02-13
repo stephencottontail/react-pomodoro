@@ -23,7 +23,7 @@ const Timer = (props: TimerProps) => {
   
   return (
     <>
-      <p>{formatDisplay(elapsed)}</p>
+      <p>{/*formatDisplay(elapsed)*/}</p>
       <button onClick={ () => {
         clearTimeout(timeout.current)
         setIsRunning(!isRunning)
