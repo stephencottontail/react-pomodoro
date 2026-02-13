@@ -1,24 +1,28 @@
-import { VALID_STATUSES, type ValidStatuses } from '../types/ValidStatuses'
+import {
+  POMODORO_STAGES,
+  toPomodoro,
+  toShort,
+  toLong
+} from '../store/pomodoroSlice'
+import { useDispatch } from 'react-redux'
 
-interface IndicatorsProps {
-  cancel: () => void;
-  setElapsed: React.Dispatch<React.SetStateAction<number>>;
-  setStatus: React.Dispatch<React.SetStateAction<ValidStatuses>>;
-}
-
-const Indicators = (props: IndicatorsProps) => {
-  const { cancel, setElapsed, setStatus } = props
-
-  const handleClick = (newStatus: ValidStatuses) => {
-    cancel()
-    setElapsed(0)
-    setStatus(newStatus)
+const Indicators = () => {
+  const dispatch = useDispatch()
+  const actionMap = {
+    pomodoro: toPomodoro,
+    short: toShort,
+    long: toLong
+  }
+  const buttonMap = {
+    pomodoro: 'Pomodoro',
+    short: 'Short Break',
+    long: 'Long Break'
   }
   
   return (
     <div>
-      { VALID_STATUSES.map((status) => (
-        <button key={status} onClick={() => handleClick(status)}>{status}</button>
+      { POMODORO_STAGES.map((stage) => (
+        <button key={stage} onClick={() => dispatch(actionMap[stage]())}>{buttonMap[stage]}</button>
       ))}
     </div>
   )

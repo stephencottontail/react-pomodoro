@@ -4,7 +4,6 @@ import Timer from './components/Timer'
 import Indicators from './components/Indicators'
 import {
   play,
-  pause,
   stop,
   selectStatus,
 } from './store/pomodoroSlice'
@@ -12,7 +11,6 @@ import { useDispatch, useSelector } from 'react-redux'
 import './App.css'
 
 function App() {
-  //  const [status, setStatus] = useState<ValidStatuses>('pomodoro')
   const [elapsed, setElapsed] = useState(0)
   const [referenceTime, setReferenceTime] = useState(Date.now())
   const [isRunning, setIsRunning] = useState(false)
@@ -102,11 +100,7 @@ function App() {
           </button>
         )}
       </div>
-      <Indicators
-        cancel={cancel}
-        setElapsed={setElapsed}
-        //        setStatus={setStatus}
-      />
+      <Indicators />
     </>
   )
 }
