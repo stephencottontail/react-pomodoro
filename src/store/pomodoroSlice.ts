@@ -23,9 +23,9 @@ const initialState: PomodoroState = {
   elapsed: 0,
   laps: 0,
   durations: {
-    pomodoro: 5,
-    short: 5,
-    long: 5,
+    pomodoro: 25 * 60,
+    short: 5 * 60,
+    long: 15 * 60,
   }
 }
 
@@ -103,6 +103,7 @@ export const selectStatus = (state: RootState) => state.pomodoro.status
 export const selectStage = (state: RootState) => state.pomodoro.stage
 export const selectElapsed = (state: RootState) => state.pomodoro.elapsed
 export const selectLaps = (state: RootState) => state.pomodoro.laps
+export const selectDurations = (state: RootState) => state.pomodoro.durations
 
 // Export the slice reducer for use in the store configuration
 export default pomodoroSlice.reducer

@@ -10,6 +10,7 @@ import {
   selectStage,
   selectElapsed,
   selectLaps,
+  selectDurations,
 } from './store/pomodoroSlice'
 import { useDispatch, useSelector } from 'react-redux'
 import './App.css'
@@ -23,6 +24,7 @@ function App() {
   const stage = useSelector(selectStage)
   const elapsed = useSelector(selectElapsed)
   const laps = useSelector(selectLaps)
+  const durations = useSelector(selectDurations)
 
   const cancel = () => {
     if (timeout.current) {
@@ -76,17 +78,9 @@ function App() {
 
   return (
     <>
-      <p>{`Status: ${status}`}</p>
-      <p>{`Stage: ${stage}`}</p>
-      <p>{`Elapsed: ${Math.floor(elapsed)}`}</p>
-      <p>{`Laps: ${laps}`}</p>
       <Timer
-        //        durations={durations}
-        timeout={timeout}
-        isRunning={isRunning}
-        setIsRunning={setIsRunning}
-        //        status={status}
-        //setStatus={setStatus}
+        duration={durations[stage]}
+        elapsed={elapsed}
       />
       <div>
         { status === 'stopped' ? (
